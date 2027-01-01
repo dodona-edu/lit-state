@@ -91,6 +91,21 @@ describe("StateMap", () => {
         expect(subscriber).toHaveBeenCalled();
     });
 
+    test.each([null, undefined])("should accept %s as a key", (key) => {
+        const map = new StateMap<string | null | undefined, string>();
+        const subscriber = vi.fn();
+        map.subscribe(subscriber);
+
+        map.set(key, "bar");
+        expect(subscriber).toHaveBeenCalledTimes(1);
+        expect(map.get(key)).toBe("bar");
+        expect(map.has(key)).toBe(true);
+
+        expect(map.delete(key)).toBe(true);
+        expect(subscriber).toHaveBeenCalledTimes(2);
+        expect(map.has(key)).toBe(false);
+    });
+
     test("clearAll should empty every map", () => {
         const other: StateMap<string, string> = new StateMap<string, string>();
         const yetAnother: StateMap<number, number> = new StateMap<number, number>();
